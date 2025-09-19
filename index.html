@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How well do you know JUNE?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #4f46e5, #06b6d4, #10b981);
+        }
+
+        .logo {
+            width: 200px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #06b6d4);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .answer-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-btn:hover {
+            border-color: #4f46e5;
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+
+        .answer-btn.selected {
+            background: #4f46e5;
+            color: white;
+            border-color: #4f46e5;
+        }
+
+        .answer-btn.correct {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .answer-btn.incorrect {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        .answer-btn.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .next-btn.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        .score {
+            font-size: 18px;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .final-screen {
+            display: none;
+        }
+
+        .final-screen.show {
+            display: block;
+        }
+
+        .congratulations {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            animation: bounce 1s ease-in-out;
+        }
+
+        .congratulations.success {
+            color: #10b981;
+        }
+
+        .congratulations.try-again {
+            color: #f59e0b;
+        }
+
+        .final-message {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 30px;
+        }
+
+        .june-icon {
+            width: 120px;
+            height: 120px;
+            margin: 20px auto;
+            animation: pulse 2s infinite;
+        }
+
+        .sad-icon {
+            width: 120px;
+            height: 120px;
+            margin: 20px auto;
+            animation: shake 1s ease-in-out;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .restart-btn.try-again {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .restart-btn.try-again:hover {
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .explanation {
+            background: #f1f5f9;
+            border-left: 4px solid #4f46e5;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 14px;
+            color: #475569;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .quiz-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+            
+            .question {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <!-- Start screen -->
+        <div id="start-screen">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDQwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwIiBmaWxsPSJ3aGl0ZSIvPgo8dGV4dCB4PSIyMDAiIHk9IjM1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMWUyOTNiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5RVUVTVE9PTjwvdGV4dD4KPHRleHQgeD0iMjAwIiB5PSI2NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzRmNDZlNSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RVZFUllUSElORzwvdGV4dD4KPC9zdmc+" alt="Question Everything" class="logo">
+            
+            <h1 class="title">How well do you know JUNE?</h1>
+            <p class="subtitle">June (AI Assistant by Blockchain.com)</p>
+            
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDQwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwIiBmaWxsPSJ3aGl0ZSIvPgo8Y2lyY2xlIGN4PSIxMDAiIGN5PSI1MCIgcj0iMzAiIGZpbGw9InVybCgjZ3JhZGllbnQxKSIvPgo8Y2lyY2xlIGN4PSIxMzAiIGN5PSI1MCIgcj0iMjAiIGZpbGw9InVybCgjZ3JhZGllbnQyKSIgZmlsbC1vcGFjaXR5PSIwLjgiLz4KPHRleHQgeD0iMTgwIiB5PSI0MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFmMjkzNyI+SnVuZTwvdGV4dD4KPHRleHQgeD0iMzIwIiB5PSI0MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmaWxsPSIjNGY0NmU1IiBmb250LXdlaWdodD0iYm9sZCI+QmV0YTwvdGV4dD4KPHRleHQgeD0iMTgwIiB5PSI2NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmaWxsPSIjNjQ3NDhiIj5ieSBCbG9ja2NoYWluLmNvbTwvdGV4dD4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZ3JhZGllbnQxIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzRmNDZlNTtzdG9wLW9wYWNpdHk6MSIgLz4KPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMDZiNmQ0O3N0b3Atb3BhY2l0eToxIiAvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImdyYWRpZW50MiIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CjxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwNmI2ZDQ7c3RvcC1vcGFjaXR5OjEiIC8+CjxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzEwYjk4MTtzdG9wLW9wYWNpdHk6MSIgLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4=" alt="June Logo" class="logo">
+            
+            <p style="margin: 30px 0; color: #64748b; font-size: 16px;">
+                Find out how well you know June!<br>
+                <small style="color: #94a3b8;"></small>
+            </p>
+            
+            <button class="next-btn show" onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <!-- Quiz screen -->
+        <div id="quiz-screen" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            
+            <div class="score" id="score">Question 1 of 9</div>
+            
+            <div class="question" id="question"></div>
+            
+            <div class="answers" id="answers"></div>
+            
+            <div class="explanation" id="explanation"></div>
+            
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question</button>
+        </div>
+
+        <!-- Final screen -->
+        <div id="final-screen" class="final-screen">
+            <div class="congratulations" id="congratulations-text">🎉 Congratulations! 🎉</div>
+            
+            <div id="success-icon" style="display: none;">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjUwIiBmaWxsPSJ1cmwoI2dyYWRpZW50MSkiLz4KPGNpcmNsZSBjeD0iODAiIGN5PSI2MCIgcj0iMzAiIGZpbGw9InVybCgjZ3JhZGllbnQyKSIgZmlsbC1vcGFjaXR5PSIwLjgiLz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZ3JhZGllbnQxIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzRmNDZlNTtzdG9wLW9wYWNpdHk6MSIgLz4KPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMDZiNmQ0O3N0b3Atb3BhY2l0eToxIiAvPgo8L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImdyYWRpZW50MiIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CjxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwNmI2ZDQ7c3RvcC1vcGFjaXR5OjEiIC8+CjxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzEwYjk4MTtzdG9wLW9wYWNpdHk6MSIgLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8L3N2Zz4=" alt="June Icon" class="june-icon">
+            </div>
+
+            <div id="try-again-icon" style="display: none;">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgdmlld0JveD0iMCAwIDEyMCAxMjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjUwIiBmaWxsPSIjZjU5ZTBiIiBmaWxsLW9wYWNpdHk9IjAuMiIvPgo8Y2lyY2xlIGN4PSI0NSIgY3k9IjQ1IiByPSI0IiBmaWxsPSIjZjU5ZTBiIi8+CjxjaXJjbGUgY3g9Ijc1IiBjeT0iNDUiIHI9IjQiIGZpbGw9IiNmNTllMGIiLz4KPHBhdGggZD0iTTQ1IDc1IFE2MCA2NSA3NSA3NSIgc3Ryb2tlPSIjZjU5ZTBiIiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4=" alt="Try Again Icon" class="sad-icon">
+            </div>
+            
+            <div class="final-message" id="final-message">Now you're a true JUNE!</div>
+            
+            <div id="final-score" class="score"></div>
+            
+            <button class="restart-btn" id="restart-btn" onclick="restartQuiz()">Take Again</button>
+        </div>
+    </div>
+
+    <script>
+        // First variant of questions
+        const quizDataVariant1 = [
+            // Level 1: Easy
+            {
+                level: 1,
+                levelName: "Easy",
+                question: "What is June?",
+                answers: [
+                    "A) A cryptocurrency exchange",
+                    "B) A privacy-focused AI assistant by Blockchain.com",
+                    "C) A social network for developers"
+                ],
+                correct: 1,
+                explanation: "June is a privacy-focused AI assistant developed by Blockchain.com for accessing LLMs without data storage."
+            },
+            {
+                level: 1,
+                levelName: "Easy",
+                question: "Who is the CEO of Blockchain.com, the company that developed June?",
+                answers: [
+                    "A) Ben Reeves",
+                    "B) Peter Smith",
+                    "C) Nicolas Cary"
+                ],
+                correct: 1,
+                explanation: "Peter Smith is the co-founder and CEO of Blockchain.com."
+            },
+            {
+                level: 1,
+                levelName: "Easy",
+                question: "How does June ensure privacy?",
+                answers: [
+                    "A) Stores all data on servers for security",
+                    "B) Doesn't store chat history on servers and doesn't use data for training",
+                    "C) Shares data with partners for improvement"
+                ],
+                correct: 1,
+                explanation: "June doesn't log messages and stores history only on the user's device."
+            },
+            // Level 2: Medium
+            {
+                level: 2,
+                levelName: "Medium",
+                question: "What do users earn for interacting with June?",
+                answers: [
+                    "A) Cryptocurrency directly",
+                    "B) Points that can be exchanged for rewards",
+                    "C) Access to premium models"
+                ],
+                correct: 1,
+                explanation: "Points are earned for questions and referrals, with a global leaderboard for competition."
+            },
+            {
+                level: 2,
+                levelName: "Medium",
+                question: "Which Blockchain.com co-founder is responsible for attracting new users to the crypto ecosystem?",
+                answers: [
+                    "A) Peter Smith",
+                    "B) Ben Reeves",
+                    "C) Nicolas Cary"
+                ],
+                correct: 2,
+                explanation: "Nic Cary is the co-founder and vice-chairman, focusing on new adopters."
+            },
+            {
+                level: 2,
+                levelName: "Medium",
+                question: "Which mode in June provides maximum privacy?",
+                answers: [
+                    "A) Standard mode",
+                    "B) Privacy+ mode (open-weights models only, no history)",
+                    "C) Pro mode"
+                ],
+                correct: 1,
+                explanation: "Privacy+ disables history and restricts to open-weights models."
+            },
+            // Level 3: Hard
+            {
+                level: 3,
+                levelName: "Hard",
+                question: "Which model in June specializes in crypto expertise?",
+                answers: [
+                    "A) DeepSeek R1",
+                    "B) June Qwen3 32B",
+                    "C) Grok 4"
+                ],
+                correct: 1,
+                explanation: "June Qwen3 32B is the crypto expert model."
+            },
+            {
+                level: 3,
+                levelName: "Hard",
+                question: "In what year was Blockchain.com founded, and who was one of the first investors?",
+                answers: [
+                    "A) 2015, Google Ventures",
+                    "B) 2011, Lightspeed Venture Partners",
+                    "C) 2020, Coinbase Ventures"
+                ],
+                correct: 1,
+                explanation: "Founded in 2011, early investors include Lightspeed Venture Partners."
+            },
+            {
+                level: 3,
+                levelName: "Hard",
+                question: "How does June integrate with Blockchain.com, and how many transactions has the company processed?",
+                answers: [
+                    "A) Only as a separate chat, 100 billion transactions",
+                    "B) Built into wallet for analysis, over $1 trillion in transactions",
+                    "C) As an exchange, 500 million transactions"
+                ],
+                correct: 1,
+                explanation: "June integrates into the wallet for insights, Blockchain.com has processed over $1 trillion in crypto transactions."
+            }
+        ];
+
+        // Second variant of questions
+        const quizDataVariant2 = [
+            // Level 1: Easy
+            {
+                level: 1,
+                levelName: "Easy",
+                question: "What is June's main feature regarding user data?",
+                answers: [
+                    "A) Data collection for model improvement",
+                    "B) Complete privacy without storing chats on servers",
+                    "C) Data sharing with other AI platforms"
+                ],
+                correct: 1,
+                explanation: "June focuses on privacy: chat history is stored only on the device, not used for training."
+            },
+            {
+                level: 1,
+                levelName: "Easy",
+                question: "Who leads Blockchain.com as CEO and is one of the co-founders?",
+                answers: [
+                    "A) Nicolas Cary",
+                    "B) Ben Reeves",
+                    "C) Peter Smith"
+                ],
+                correct: 2,
+                explanation: "Peter Smith is the CEO and co-founder of Blockchain.com, under whose leadership June was developed."
+            },
+            {
+                level: 1,
+                levelName: "Easy",
+                question: "What does June offer users for active usage?",
+                answers: [
+                    "A) Free crypto tokens",
+                    "B) Points for future rewards and leaderboard",
+                    "C) Premium access to models without restrictions"
+                ],
+                correct: 1,
+                explanation: "Users earn points for questions and referrals, which can be exchanged for rewards."
+            },
+            // Level 2: Medium
+            {
+                level: 2,
+                levelName: "Medium",
+                question: "Which Blockchain.com co-founder focuses on attracting new users to crypto?",
+                answers: [
+                    "A) Peter Smith",
+                    "B) Nicolas Cary",
+                    "C) Joseph Otting"
+                ],
+                correct: 1,
+                explanation: "Nicolas Cary (Nic Cary) is the co-founder and vice-chairman, focusing on ecosystem expansion."
+            },
+            {
+                level: 2,
+                levelName: "Medium",
+                question: "In which mode does June restrict usage to open-weights models only for privacy?",
+                answers: [
+                    "A) Advanced mode",
+                    "B) Privacy+ mode",
+                    "C) Crypto mode"
+                ],
+                correct: 1,
+                explanation: "Privacy+ disables chat history and allows only open-weights models."
+            },
+            {
+                level: 2,
+                levelName: "Medium",
+                question: "How does June integrate with Blockchain.com products?",
+                answers: [
+                    "A) As a separate trading exchange",
+                    "B) Built into wallet for transaction analysis and insights",
+                    "C) As a crypto mining tool"
+                ],
+                correct: 1,
+                explanation: "June will be built into Blockchain.com Wallet for real-time insights and analysis."
+            },
+            // Level 3: Hard
+            {
+                level: 3,
+                levelName: "Hard",
+                question: "Which June model is designed for advanced reasoning and coding?",
+                answers: [
+                    "A) Qwen3 235B A22B",
+                    "B) DeepSeek R1",
+                    "C) Claude Sonnet 4"
+                ],
+                correct: 1,
+                explanation: "DeepSeek R1 is the model for advanced reasoning and coding."
+            },
+            {
+                level: 3,
+                levelName: "Hard",
+                question: "When was Blockchain.com founded, and how many transactions has it processed?",
+                answers: [
+                    "A) In 2015, over $500 billion",
+                    "B) In 2011, over $1 trillion",
+                    "C) In 2020, around $100 billion"
+                ],
+                correct: 1,
+                explanation: "Blockchain.com was founded in 2011 and has processed over $1 trillion in crypto transactions."
+            },
+            {
+                level: 3,
+                levelName: "Hard",
+                question: "Which early Blockchain.com co-founder proposed the idea of a Bitcoin payment platform?",
+                answers: [
+                    "A) Peter Smith",
+                    "B) Nicolas Cary",
+                    "C) Ben Reeves"
+                ],
+                correct: 2,
+                explanation: "Ben Reeves is one of the co-founders who originally worked on the idea at Y Combinator."
+            }
+        ];
+
+        // Third variant of questions
+        const quizDataVariant3 = [
+            // Level 1: Easy
+            {
+                level: 1,
+                levelName: "Easy",
+                question: "What key principle underlies June?",
+                answers: [
+                    "A) Maximum data collection for personalization",
+                    "B) Privacy without logging chats and using data",
+                    "C) Integration with social networks for information sharing"
+                ],
+                correct: 1,
+                explanation: "June emphasizes privacy: doesn't store data on servers and doesn't use it for model training."
+            },
+            {
+                level: 1,
+                levelName: "Easy",
+                question: "Which Blockchain.com co-founder is also its CEO?",
+                answers: [
+                    "A) Manny Alvarez",
+                    "B) Peter Smith",
+                    "C) Brian Armstrong"
+                ],
+                correct: 1,
+                explanation: "Peter Smith is the co-founder and CEO of Blockchain.com, overseeing projects like June."
+            },
+            {
+                level: 1,
+                levelName: "Easy",
+                question: "What does June award users points for?",
+                answers: [
+                    "A) Buying cryptocurrency",
+                    "B) Asking questions and referrals",
+                    "C) Participating in mining"
+                ],
+                correct: 1,
+                explanation: "Points are earned for AI interaction and inviting friends, with the possibility of exchanging for rewards."
+            },
+            // Level 2: Medium
+            {
+                level: 2,
+                levelName: "Medium",
+                question: "Which Blockchain.com co-founder focuses on expanding the crypto ecosystem?",
+                answers: [
+                    "A) Ben Reeves",
+                    "B) Nicolas Cary",
+                    "C) Roger Ver"
+                ],
+                correct: 1,
+                explanation: "Nicolas Cary (Nic Cary) is the co-founder responsible for attracting new users."
+            },
+            {
+                level: 2,
+                levelName: "Medium",
+                question: "What does Privacy+ mode do in June?",
+                answers: [
+                    "A) Adds premium features for a fee",
+                    "B) Disables history and restricts to open-weights models",
+                    "C) Allows sharing chats with friends"
+                ],
+                correct: 1,
+                explanation: "Privacy+ ensures maximum privacy, using only open models without storing history."
+            },
+            {
+                level: 2,
+                levelName: "Medium",
+                question: "How is June connected to Blockchain.com Wallet?",
+                answers: [
+                    "A) As a tool for direct stock trading",
+                    "B) To provide insights on transactions and market",
+                    "C) As a platform for creating NFTs"
+                ],
+                correct: 1,
+                explanation: "June integrates into the wallet for transaction analysis and real-time crypto insights."
+            },
+            // Level 3: Hard
+            {
+                level: 3,
+                levelName: "Hard",
+                question: "Which June model is oriented towards general knowledge?",
+                answers: [
+                    "A) OpenAI o4 mini",
+                    "B) Qwen3 235B A22B",
+                    "C) Flux.1 [dev]"
+                ],
+                correct: 1,
+                explanation: "Qwen3 235B A22B is the model for general knowledge in June."
+            },
+            {
+                level: 3,
+                levelName: "Hard",
+                question: "In what year did Blockchain.com start, and what is its valuation from investment rounds?",
+                answers: [
+                    "A) 2014, around $1 billion",
+                    "B) 2011, $5.2 billion",
+                    "C) 2018, $10 billion"
+                ],
+                correct: 1,
+                explanation: "Blockchain.com was founded in 2011 and is valued at $5.2 billion from investment rounds."
+            },
+            {
+                level: 3,
+                levelName: "Hard",
+                question: "Which Blockchain.com co-founder worked on the original idea at Y Combinator?",
+                answers: [
+                    "A) Peter Smith",
+                    "B) Nicolas Cary",
+                    "C) Ben Reeves"
+                ],
+                correct: 2,
+                explanation: "Ben Reeves is the co-founder who proposed the idea of a Bitcoin payment platform at Y Combinator."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let currentQuizData = [];
+        let currentVariant = 1;
+
+        function startQuiz() {
+            // Randomly select one of three quiz variants
+            const randomChoice = Math.random();
+            if (randomChoice < 0.33) {
+                currentVariant = 1;
+                currentQuizData = quizDataVariant1;
+            } else if (randomChoice < 0.66) {
+                currentVariant = 2;
+                currentQuizData = quizDataVariant2;
+            } else {
+                currentVariant = 3;
+                currentQuizData = quizDataVariant3;
+            }
+            
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            
+            // Variant and Level indicators removed per request
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = currentQuizData[currentQuestion];
+            
+            // Update progress
+            const progress = ((currentQuestion + 1) / currentQuizData.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            
+            // Update counter
+            document.getElementById('score').textContent = `Question ${currentQuestion + 1} of ${currentQuizData.length}`;
+            
+            // Load question
+            document.getElementById('question').textContent = question.question;
+            
+            // Load answers
+            const answersContainer = document.getElementById('answers');
+            answersContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.textContent = answer;
+                button.onclick = () => selectAnswer(index);
+                answersContainer.appendChild(button);
+            });
+            
+            // Hide "Next" button and explanation
+            document.getElementById('next-btn').classList.remove('show');
+            document.getElementById('explanation').classList.remove('show');
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(answerIndex) {
+            if (selectedAnswer !== null) return; // Prevent re-selection
+            
+            selectedAnswer = answerIndex;
+            const question = currentQuizData[currentQuestion];
+            const answerButtons = document.querySelectorAll('.answer-btn');
+            
+            // Disable all buttons
+            answerButtons.forEach(btn => btn.classList.add('disabled'));
+            
+            // Show correct/incorrect answer
+            answerButtons.forEach((btn, index) => {
+                if (index === question.correct) {
+                    btn.classList.add('correct');
+                } else if (index === answerIndex && index !== question.correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            
+            // Update score
+            if (answerIndex === question.correct) {
+                score++;
+            }
+            
+            // Show explanation
+            document.getElementById('explanation').textContent = question.explanation;
+            document.getElementById('explanation').classList.add('show');
+            
+            // Show "Next" button
+            setTimeout(() => {
+                document.getElementById('next-btn').classList.add('show');
+            }, 500);
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < currentQuizData.length) {
+                loadQuestion();
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('final-screen').classList.add('show');
+            
+            const congratulationsText = document.getElementById('congratulations-text');
+            const finalMessage = document.getElementById('final-message');
+            const finalScore = document.getElementById('final-score');
+            const restartBtn = document.getElementById('restart-btn');
+            const successIcon = document.getElementById('success-icon');
+            const tryAgainIcon = document.getElementById('try-again-icon');
+            
+            const percentage = Math.round((score / currentQuizData.length) * 100);
+            
+            if (score === 9) {
+                // All 9 questions correct
+                congratulationsText.textContent = "🎉 Congratulations! 🎉";
+                congratulationsText.className = "congratulations success";
+                finalMessage.textContent = "Now you're a true JUNE!";
+                finalScore.textContent = `Perfect result: ${score} out of ${currentQuizData.length} (${percentage}%) - Variant ${currentVariant}`;
+                restartBtn.textContent = "Take Again";
+                restartBtn.className = "restart-btn";
+                successIcon.style.display = "block";
+                tryAgainIcon.style.display = "none";
+            } else {
+                // Less than 9 correct answers
+                congratulationsText.textContent = "😔 Don't worry, try again";
+                congratulationsText.className = "congratulations try-again";
+                finalMessage.textContent = "Study the material and try again!";
+                finalScore.textContent = `Result: ${score} out of ${currentQuizData.length} (${percentage}%) - Variant ${currentVariant}`;
+                restartBtn.textContent = "Try Again";
+                restartBtn.className = "restart-btn try-again";
+                successIcon.style.display = "none";
+                tryAgainIcon.style.display = "block";
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            
+            document.getElementById('final-screen').classList.remove('show');
+            document.getElementById('start-screen').style.display = 'block';
+            document.getElementById('quiz-screen').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
